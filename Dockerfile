@@ -18,13 +18,13 @@ ARG ARTIFACT_DIR=6.1.3
 ENV SENDY_VERSION ${SENDY_VER}
 
 RUN apt -qq update && apt -qq upgrade -y \
-  # Install unzip cron
-  && apt -qq install -y unzip cron  \
-  # Install php extension gettext
-  # Install php extension mysqli
-  && docker-php-ext-install calendar gettext mysqli \
+  # Install unzip cron curl + build deps for php curl extension
+  && apt -qq install -y unzip cron curl libcurl4-openssl-dev \
+  # Install php extensions: calendar, gettext, mysqli, curl
+  && docker-php-ext-install calendar gettext mysqli curl \
   # Remove unused packages
-  && apt autoremove -y 
+  && apt autoremove -y \
+  && rm -rf /var/lib/apt/lists/*
 
 # Copy artifacts
 COPY ./artifacts/${ARTIFACT_DIR}/ /tmp
@@ -74,5 +74,4 @@ RUN pecl channel-update pecl.php.net \
   && pecl install xdebug \
   && docker-php-ext-enable xdebug \
   && rm -rf /tmp/pear 
-
 
