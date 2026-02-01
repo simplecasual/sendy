@@ -1,2 +1,7 @@
 .vscode
 **/.DS_Store
+sendy_dump.sql
+/sendy/
+sendy.env
+secrets/db_password
+secrets/db_root_password
