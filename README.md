@@ -3,7 +3,7 @@ This is the unofficial Sendy docker repository.
 
 <a href="https://sendy.co/?ref=Hcurv" title=""><img src="https://sendy.co/images/banners/728x90_var2.jpg" alt="Check out Sendy, a self hosted newsletter app that lets you send emails 100x cheaper via Amazon SES." width="728" height="90"/></a>
 
-* Maintained by: [Sendy Users](https://github.com/bubbajames-docker/sendy)
+* Maintained by: [simplecasual/sendy](https://github.com/simplecasual/sendy)
 
 * Where to get help: [the Sendy Troubleshooting & Support Guide](https://sendy.co/troubleshooting), [the Sendy Community Forums](https://sendy.co/forum)
 
@@ -11,7 +11,7 @@ This is the unofficial Sendy docker repository.
 
 
 # Quick reference (cont.)
-* Where to file docker-related issues: [https://github.com/bubbajames-docker/sendy/issues](https://github.com/bubbajames-docker/sendy/issues)
+* Where to file docker-related issues: [https://github.com/simplecasual/sendy/issues](https://github.com/simplecasual/sendy/issues)
 
 * Where to file application issues: see [the Sendy Troubleshooting & Support Guide](https://sendy.co/troubleshooting)
 
@@ -34,13 +34,28 @@ For more information and related downloads for Sendy Server and other products, 
 # How to use this image
 Starting a Sendy instance is simple.
 
+## Pull from GHCR
+Images are published to GitHub Container Registry (GHCR).
+
+```console
+$ docker pull ghcr.io/simplecasual/sendy:latest
+# or pinned:
+$ docker pull ghcr.io/simplecasual/sendy:v6.1.3
+```
+
+If the package is private, authenticate first:
+
+```console
+$ docker login ghcr.io
+```
+
 ```console
 $ docker run -d \
   --name sendy \
   -e SENDY_FQDN=campaigns.example.com \
   -e MYSQL_HOST=db_sendy \
   -e MYSQL_PASSWORD=db_password \
-  sendy:latest
+  ghcr.io/simplecasual/sendy:latest
 ```
 ... where `sendy` is the name you want to assign to your container, `campaigns.example.com` is your FQDN of Sendy server, `db_sendy` is your database server instance, and `db_password` is the database user's password.
 
@@ -66,7 +81,7 @@ As an alternative to passing sensitive information via environment variables, `_
 For example:
 
 ```console
-$ docker run -d --name sendy -e MYSQL_PASSWORD_FILE=/run/secrets/db_password sendy:latest
+$ docker run -d --name sendy -e MYSQL_PASSWORD_FILE=/run/secrets/db_password ghcr.io/simplecasual/sendy:latest
 ```
 
 ## Using `Dockerfile`
@@ -93,7 +108,7 @@ $ docker build -t sendy:debug-latest --target debug -f ./Dockerfile .
 The following starts an instance specifying an environment file.
 
 ```console
-$ docker run -d --name sendy --env-file sendy.env -p 80:80 sendy:latest
+$ docker run -d --name sendy --env-file sendy.env -p 80:80 ghcr.io/simplecasual/sendy:latest
 ```
 
 ### Sample environment file
@@ -145,11 +160,12 @@ services:
     container_name: sendy
     depends_on:
       - db_sendy
-    image: sendy:latest
-    build:
-      context: .
-      # Uncomment to enabled XDEBUG build
-      # target: debug
+    image: ghcr.io/simplecasual/sendy:latest
+    # Optional: build locally instead of pulling from GHCR
+    # build:
+    #   context: .
+    #   # Uncomment to enable XDEBUG build
+    #   # target: debug
     env_file:
       - sendy.env
     secrets:
