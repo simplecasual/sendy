@@ -10,7 +10,7 @@
 # Run:
 # $ docker run --rm -d --env-file sendy.env sendy:latest
 
-FROM php:8.3-apache as sendy
+FROM php:8.3-apache AS base
 
 ARG SENDY_VER=6.1.3
 ARG ARTIFACT_DIR=6.1.3
@@ -68,10 +68,14 @@ CMD ["apache2-foreground"]
 #######################
 # XDEBUG Installation
 #######################
-FROM sendy as debug
+FROM base AS debug
 # Install xdebug extension
 RUN pecl channel-update pecl.php.net \
   && pecl install xdebug \
   && docker-php-ext-enable xdebug \
   && rm -rf /tmp/pear 
 
+#######################
+# Production (default)
+#######################
+FROM base AS sendy
